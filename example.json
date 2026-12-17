@@ -1,0 +1,6 @@
+{"schema":1,"rule":"invoice-v1","runs":[
+{"group":"base","id":"b1","task":"a","costMicros":30000,"pass":false},
+{"group":"base","id":"b2","task":"a","costMicros":90000,"pass":true},
+{"group":"base","id":"b3","task":"b","costMicros":120000,"pass":true},
+{"group":"next","id":"n1","task":"a","costMicros":70000,"pass":true},
+{"group":"next","id":"n2","task":"b","costMicros":90000,"pass":true}]}

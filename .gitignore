@@ -1,0 +1,6 @@
+worker.mjs
+.wrangler/
+.env*
+.dev.vars*
+node_modules/
+*.log

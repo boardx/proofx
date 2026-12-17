@@ -1,0 +1,1 @@
+{"name":"proofx-audit-preview","version":"0.1.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"test":"node --test test.mjs","demo":"node cli.mjs example.json","build":"node build.mjs"}}

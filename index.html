@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProofX · AI 成本审计</title><link rel="stylesheet" href="/style.css">
+<header><b>Proof<span>X</span></b><small>VentureX　/　公开预览 0.1</small></header>
+<main><section><div class="eyebrow">AI 成本审计　/　01</div><h1>交付一件合格任务，<br>究竟花了多少钱？</h1>
+<p>对比两个版本的真实调用开支。把失败和重试算进去，检查原先通过的任务是否仍然合格。</p>
+<div class="actions"><button id="open">导入本地 JSON</button><button id="demo">重跑样例</button><input hidden type="file" accept=".json" id="pick"></div>
+<p class="muted">文件只在当前浏览器内计算，不上传、不保存。<br>请使用脱敏的汇总记录，最多 4 MiB。</p>
+<a href="/example.json" download>下载示例文件 ↓</a></section>
+<article aria-live="polite"><div class="top"><b id="source">加载中</b><button id="clear">清空</button></div>
+<div id="msg"></div><div id="result" hidden><div id="number"></div><div id="caption"></div>
+<table><thead><tr><th>指标</th><th>基准版</th><th>候选版</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="note"></p><button id="save">导出汇总报告 ↓</button></div></article>
+<details><summary>数据格式与计算规则</summary><p>schema 填 1，rule 表示两个版本共同的验收规则。runs 每行包含 group（base 或 next）、唯一调用 id、配对任务 task、实付微美元 costMicros（1 美元等于 100 万微美元）及布尔值 pass。每个任务有一次通过就算合格。两组必须使用同一测试集和同一验收规则。</p><p>每件成本 = 全部尝试支出 ÷ 合格任务数。若有原本通过的任务失败、两组任务不同或任一组合格数为零，停止节省估算。通过标记由调用方提供，ProofX 不验证原始内容。样本差额尚未扣除迁移及维护成本。</p></details></main>
+<script type="module" src="/ui.mjs"></script></html>

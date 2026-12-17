@@ -1,0 +1,19 @@
+name: ProofX paired AI cost audit
+description: Compare spend per accepted task from two matched workloads
+inputs:
+  file:
+    description: Relative path to normalized JSON in the checked out workspace
+    required: true
+  gate:
+    description: Fail on regressions or invalid comparisons
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Audit local data without uploading
+      shell: bash
+      env:
+        PROOFX_INPUT: ${{ inputs.file }}
+        PROOFX_GATE: ${{ inputs.gate }}
+      run: node "$GITHUB_ACTION_PATH/action.mjs"

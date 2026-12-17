@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProofX · AI 成本审计</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6ee;color:#103c34;font:17px/1.65 system-ui,sans-serif}header,main{width:min(1120px,90%);margin:auto}header,.top,.actions{display:flex;align-items:center;justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #ced9cb}header b{font-size:32px;letter-spacing:-2px}span,a,.eyebrow{color:#08775d}main{display:grid;grid-template-columns:1fr 1fr;gap:50px;padding:60px 0}section{align-self:center}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.04em;line-height:1.22;margin:22px 0}p{max-width:460px}article{background:#0e3c33;color:#eef6ef;padding:32px;border-radius:20px}button{font:inherit;font-weight:600;border:none;border-radius:9px;background:#08644e;color:white;padding:12px 20px;cursor:pointer}button:hover{filter:brightness(1.13)}.actions{justify-content:flex-start;gap:12px;flex-wrap:wrap;margin:32px 0 16px}#demo{background:#dfe9dc;color:#134039}#clear{background:transparent;color:#d2e9db;font-size:14px;padding:4px}#save{color:#123c34;background:#b6f7cc;font-size:15px}#number{font-size:48px;line-height:1.3;font-weight:bold;color:#bcf6cf;overflow-wrap:anywhere}#msg{padding:16px 0 6px}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0;border-bottom:1px solid #ffffff30;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}#note,.muted,small{font-size:14px;opacity:.85}details{grid-column:1/-1;border-top:1px solid #ced9cb;padding-top:20px}summary{cursor:pointer}details p{max-width:none}@media(max-width:820px){main{grid-template-columns:1fr;gap:24px;padding:30px 0}article{padding:20px}header{padding:10px 0}table{table-layout:fixed;font-size:13px}#number{font-size:36px}}
+</style>
+<header><b>Proof<span>X</span></b><small>VentureX　/　公开预览 0.1</small></header>
+<main><section><div class="eyebrow">AI 成本审计　/　01</div><h1>交付一件合格任务，<br>究竟花了多少钱？</h1>
+<p>对比两个版本的真实调用开支。把失败和重试算进去，检查原先通过的任务是否仍然合格。</p>
+<div class="actions"><button id="open">导入本地 JSON</button><button id="demo">重跑样例</button><input hidden type="file" accept=".json" id="pick"></div>
+<p class="muted">文件只在当前浏览器内计算，不上传、不保存。<br>请使用脱敏的汇总记录，最多 4 MiB。</p>
+<a href="data:application/json;charset=utf-8,%7B%22schema%22%3A1%2C%22rule%22%3A%22invoice-v1%22%2C%22runs%22%3A%5B%0A%7B%22group%22%3A%22base%22%2C%22id%22%3A%22b1%22%2C%22task%22%3A%22a%22%2C%22costMicros%22%3A30000%2C%22pass%22%3Afalse%7D%2C%0A%7B%22group%22%3A%22base%22%2C%22id%22%3A%22b2%22%2C%22task%22%3A%22a%22%2C%22costMicros%22%3A90000%2C%22pass%22%3Atrue%7D%2C%0A%7B%22group%22%3A%22base%22%2C%22id%22%3A%22b3%22%2C%22task%22%3A%22b%22%2C%22costMicros%22%3A120000%2C%22pass%22%3Atrue%7D%2C%0A%7B%22group%22%3A%22next%22%2C%22id%22%3A%22n1%22%2C%22task%22%3A%22a%22%2C%22costMicros%22%3A70000%2C%22pass%22%3Atrue%7D%2C%0A%7B%22group%22%3A%22next%22%2C%22id%22%3A%22n2%22%2C%22task%22%3A%22b%22%2C%22costMicros%22%3A90000%2C%22pass%22%3Atrue%7D%5D%7D%0A" download>下载示例文件 ↓</a></section>
+<article aria-live="polite"><div class="top"><b id="source">加载中</b><button id="clear">清空</button></div>
+<div id="msg"></div><div id="result" hidden><div id="number"></div><div id="caption"></div>
+<table><thead><tr><th>指标</th><th>基准版</th><th>候选版</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="note"></p><button id="save">导出汇总报告 ↓</button></div></article>
+<details><summary>数据格式与计算规则</summary><p>schema 填 1，rule 表示两个版本共同的验收规则。runs 每行包含 group（base 或 next）、唯一调用 id、配对任务 task、实付微美元 costMicros（1 美元等于 100 万微美元）及布尔值 pass。每个任务有一次通过就算合格。两组必须使用同一测试集和同一验收规则。</p><p>每件成本 = 全部尝试支出 ÷ 合格任务数。若有原本通过的任务失败、两组任务不同或任一组合格数为零，停止节省估算。通过标记由调用方提供，ProofX 不验证原始内容。样本差额尚未扣除迁移及维护成本。</p></details></main>
+<script type="module">export function audit(input){
+ const err=x=>{throw Error(x)}, allowed=(o,fields)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>fields.includes(k))
+ if(!allowed(input,['schema','rule','runs'])||input.schema!==1||typeof input.rule!=='string'||!input.rule.trim()||input.rule.length>100||!Array.isArray(input.runs)||!input.runs.length||input.runs.length>20000)err('需要 schema 1、rule 和 1 至 20000 条 runs')
+ const ids=new Set(), sets=[new Map(),new Map()]
+ for(const [i,r] of input.runs.entries()){
+  if(!allowed(r,['group','id','task','costMicros','pass'])||!['base','next'].includes(r.group)||![r.id,r.task].every(x=>typeof x==='string'&&x.trim()&&x.length<=128)||typeof r.pass!=='boolean'||!Number.isSafeInteger(r.costMicros)||r.costMicros<0||r.costMicros>1e10)err('第 '+(i+1)+' 行字段异常')
+  if(ids.has(r.id))err('重复调用 ID，停止核算')
+  ids.add(r.id)
+  const m=sets[+(r.group==='next')],x=m.get(r.task)||{cost:0,pass:false,failed:0,n:0}
+  x.cost+=r.costMicros;x.pass||=r.pass;x.failed+=r.pass?0:r.costMicros;x.n++;m.set(r.task,x)
+ }
+ const stats=m=>{const v=[...m.values()],sum=k=>v.reduce((n,r)=>n+r[k],0),ok=v.filter(x=>x.pass).length
+ return {tasks:m.size,accepted:ok,calls:sum('n'),totalMicros:sum('cost'),failedMicros:sum('failed'),unitMicros:ok?sum('cost')/ok:null}}
+ const [a,b]=sets,[base,next]=sets.map(stats)
+ const status=a.size!==b.size||[...a.keys()].some(k=>!b.has(k))?'unpaired':!base.accepted||!next.accepted?'no_pass':[...a].some(([k,v])=>v.pass&&!b.get(k).pass)?'quality_loss':next.unitMicros>base.unitMicros?'regression':next.unitMicros===base.unitMicros?'stable':'improved'
+ const valid=['improved','stable','regression'].includes(status)
+ return {schema:1,status,base,next,deltaMicros:valid?base.unitMicros-next.unitMicros:null,change:valid&&base.unitMicros?(next.unitMicros-base.unitMicros)/base.unitMicros:null}
+}
+
+
+const el=id=>document.getElementById(id),money=x=>x===null?'—':'$'+(x/1e6).toFixed(6).replace(/(\.\d\d)0{4}$/,'$1')
+let report,seq=0
+function clear(){seq++;report=null;el('pick').value='';el('rows').replaceChildren();el('result').hidden=true;for(const k of ['source','msg','number','caption','note'])el(k).textContent=''}
+async function run(file){
+ clear();const id=seq
+ try{
+ if(file&&file.size>4194304)throw Error('超过 4 MiB')
+ const input=file?JSON.parse(await file.text()):{"schema":1,"rule":"invoice-v1","runs":[{"group":"base","id":"b1","task":"a","costMicros":30000,"pass":false},{"group":"base","id":"b2","task":"a","costMicros":90000,"pass":true},{"group":"base","id":"b3","task":"b","costMicros":120000,"pass":true},{"group":"next","id":"n1","task":"a","costMicros":70000,"pass":true},{"group":"next","id":"n2","task":"b","costMicros":90000,"pass":true}]}
+ if(id!==seq)return
+ const r=audit(input);report={sample:!file,...r}
+ el('source').textContent=file?'本地文件 · 未验证':'演示数据 · 模拟'
+ el('msg').textContent=({improved:'每件合格任务的成本下降',stable:'合格任务单价持平',regression:'每件合格任务的成本上升',quality_loss:'原本合格的任务出现失败',unpaired:'任务集不匹配',no_pass:'至少一组合格数为零'})[r.status]
+ el('number').textContent=r.deltaMicros===null?'暂停比较':money(Math.abs(r.deltaMicros))
+ el('caption').textContent=r.change===null?'无法计算相对变化':'相对基准变化 '+(100*r.change).toFixed(2)+'%'
+ for(const [label,f] of [['合格 / 总任务',x=>x.accepted+' / '+x.tasks],['调用次数',x=>x.calls],['总开支',x=>money(x.totalMicros)],['失败调用开支',x=>money(x.failedMicros)],['每件合格成本',x=>money(x.unitMicros)]]){
+ const tr=document.createElement('tr');for(const v of [label,f(r.base),f(r.next)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}el('rows').append(tr)}
+ el('note').textContent='失败开支已计入总额。差额仅代表这批任务，不能当作实际节省。'
+ el('result').hidden=false
+ }catch(e){if(id===seq)el('msg').textContent=e instanceof SyntaxError?'JSON 格式错误':e.message}
+}
+el('open').onclick=()=>el('pick').click()
+el('pick').onchange=e=>{if(e.target.files[0])run(e.target.files[0])}
+el('clear').onclick=clear;el('demo').onclick=()=>run()
+el('save').onclick=()=>{if(!report)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='proofx-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+run()
+</script></html>
