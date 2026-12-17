@@ -5,3 +5,6 @@ workers_dev = true
 preview_urls = false
 [observability]
 enabled = false
+
+[build]
+command = "node build.mjs"
